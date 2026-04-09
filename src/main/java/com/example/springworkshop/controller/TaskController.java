@@ -1,7 +1,9 @@
 package com.example.springworkshop.controller;
 
 import com.example.springworkshop.dto.TaskDTO;
+import com.example.springworkshop.exception.TaskNotFoundException;
 import com.example.springworkshop.service.TaskService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -19,16 +21,15 @@ import java.util.List;
 @RequestMapping("/api/tasks")
 public class TaskController {
 
-    private TaskService taskService;
+    private final TaskService taskService;
 
     public TaskController(TaskService taskService) {
-        // TODO EXERCISE 4: Complete constructor injection by assigning dependency to the field.
+        this.taskService = taskService;
     }
 
     @PostMapping
     public ResponseEntity<TaskDTO> createTask(
-            @RequestBody TaskDTO taskDTO
-            // TODO EXERCISE 5: Add @Valid before @RequestBody to activate DTO validation.
+            @Valid @RequestBody TaskDTO taskDTO
     ) {
         TaskDTO createdTask = taskService.createTask(taskDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdTask);
@@ -53,5 +54,10 @@ public class TaskController {
     public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
         taskService.deleteTask(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/crash")
+    public void crash() {
+        throw new TaskNotFoundException("Demo exception from /api/tasks/crash endpoint");
     }
 }

@@ -5,7 +5,6 @@ import com.example.springworkshop.entity.Task;
 import com.example.springworkshop.exception.TaskNotFoundException;
 import com.example.springworkshop.repository.TaskRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -13,18 +12,15 @@ import java.util.List;
 public class TaskServiceImpl implements TaskService {
 
     private final TaskRepository taskRepository;
+    private final TaskTransactionalService taskTransactionalService;
 
-    // TODO EXERCISE 2: This is a stateful class-level variable in a Singleton service.
-    // Multiple threads can modify this concurrently. Remove/refactor this race condition.
-    private int itemsProcessed = 0;
-
-    public TaskServiceImpl(TaskRepository taskRepository) {
+    public TaskServiceImpl(TaskRepository taskRepository, TaskTransactionalService taskTransactionalService) {
         this.taskRepository = taskRepository;
+        this.taskTransactionalService = taskTransactionalService;
     }
 
     @Override
     public TaskDTO createTask(TaskDTO taskDTO) {
-        itemsProcessed++;
         Task entity = toEntity(taskDTO);
         Task saved = taskRepository.save(entity);
         return toDTO(saved);
@@ -39,7 +35,6 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     public List<TaskDTO> getAllTasks() {
-        itemsProcessed++;
         return taskRepository.findAll()
                 .stream()
                 .map(this::toDTO)
@@ -68,22 +63,11 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     public TaskDTO processTaskWithTransactionTrap(Long taskId) {
-        // TODO EXERCISE 3: This self-invocation calls a @Transactional method inside the same class.
-        // Spring AOP proxy is bypassed here, so transaction behavior may not apply as expected.
-        // Refactor this to go through a proxy-enabled boundary.
-        return touchTaskWithinTransaction(taskId);
-    }
-
-    @Transactional
-    public TaskDTO touchTaskWithinTransaction(Long taskId) {
-        Task task = taskRepository.findById(taskId)
-                .orElseThrow(() -> new TaskNotFoundException("Task not found with id: " + taskId));
-        return toDTO(task);
+        return taskTransactionalService.touchTaskWithinTransaction(taskId);
     }
 
     private TaskDTO toDTO(Task task) {
         return new TaskDTO(
-                task.getId(),
                 task.getTitle(),
                 task.getDescription(),
                 task.isCompleted()
@@ -92,7 +76,6 @@ public class TaskServiceImpl implements TaskService {
 
     private Task toEntity(TaskDTO taskDTO) {
         Task task = new Task();
-        task.setId(taskDTO.getId());
         task.setTitle(taskDTO.getTitle());
         task.setDescription(taskDTO.getDescription());
         task.setCompleted(taskDTO.isCompleted());

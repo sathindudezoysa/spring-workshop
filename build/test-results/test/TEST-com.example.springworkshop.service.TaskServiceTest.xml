@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.springworkshop.service.TaskServiceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-04-09T03:56:48" hostname="sathindu-IdeaPad-5-Pro-14ACN6" time="0.725">
+  <properties/>
+  <testcase name="createTask_shouldSaveAndReturnMappedDto()" classname="com.example.springworkshop.service.TaskServiceTest" time="0.725"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

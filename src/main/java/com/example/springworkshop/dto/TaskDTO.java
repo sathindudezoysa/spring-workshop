@@ -1,13 +1,16 @@
 package com.example.springworkshop.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public class TaskDTO {
 
-    private Long id;
-
-    // TODO EXERCISE 1: Add validation annotations here: @NotBlank and @Size(max = ...)
+    @NotBlank(message = "Title is required")
+    @Size(max = 120, message = "Title must be at most 120 characters")
     private String title;
 
-    // TODO EXERCISE 1: Add validation annotations here: @NotBlank and @Size(max = ...)
+    @NotBlank(message = "Description is required")
+    @Size(max = 500, message = "Description must be at most 500 characters")
     private String description;
 
     private boolean completed;
@@ -15,19 +18,10 @@ public class TaskDTO {
     public TaskDTO() {
     }
 
-    public TaskDTO(Long id, String title, String description, boolean completed) {
-        this.id = id;
+    public TaskDTO(String title, String description, boolean completed) {
         this.title = title;
         this.description = description;
         this.completed = completed;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public String getTitle() {
